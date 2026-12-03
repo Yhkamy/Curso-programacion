@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="Página-1" id="1AchathSj27NFlVd2abC">
-    <mxGraphModel dx="1414" dy="841" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="679" dy="795" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -88,7 +88,7 @@
         <mxCell id="J_L_p5KLQQ295PS4oweo-19" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="(1,1)" vertex="1">
           <mxGeometry height="30" width="60" x="290" y="220" as="geometry" />
         </mxCell>
-        <mxCell id="J_L_p5KLQQ295PS4oweo-20" parent="1" style="rhombus;whiteSpace=wrap;html=1;shapeInside=1;" value="abalar" vertex="1">
+        <mxCell id="J_L_p5KLQQ295PS4oweo-20" parent="1" style="rhombus;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="abalar" vertex="1">
           <mxGeometry height="50" width="80" x="380" y="130" as="geometry" />
         </mxCell>
         <mxCell id="J_L_p5KLQQ295PS4oweo-21" edge="1" parent="1" source="J_L_p5KLQQ295PS4oweo-3" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="J_L_p5KLQQ295PS4oweo-20" value="">
