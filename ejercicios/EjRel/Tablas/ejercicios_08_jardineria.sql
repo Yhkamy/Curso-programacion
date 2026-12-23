@@ -103,11 +103,25 @@ ORDER BY total desc;
 
 -- 15 Devuelve el nombre, apellidos, puesto y teléfono de la oficina de aquellos empleados que no sean representante de ventas de ningún cliente, utilizando una subconsulta
 -- 16 Muestra el nombre de los clientes que hayan realizado pagos junto con el nombre de sus representantes de ventas.
+
+SELECT DISTINCT cl.id_cliente, cl.nombre_cliente, emp.nombre Nombre_representante, emp.apellido1, emp.apellido2
+FROM clientes cl
+INNER JOIN empleados emp ON cl.fk_empleado_rep_ventas = emp.id_empleado
+INNER JOIN pagos p ON cl.id_cliente = p.fk_cliente
+WHERE p.fk_cliente IS NOT NULL;
+
+
 -- 17 Devuelve el nombre del producto del que se han vendido más unidades. (Tenga en cuenta que tendrá que calcular cuál es el número total de unidades que se han vendido de cada producto a partir de los datos de la tabla detalle_pedido)
 
 
 
 -- 18 Devuelve un listado que muestre los empleados que no tienen una oficina asociada y los que no tienen un cliente asociado.
+
+SELECT DISTINCT emp.nombre, emp.apellido1, cl.nombre_cliente, emp.fk_oficina
+FROM empleados emp 
+LEFT JOIN clientes cl ON cl.fk_empleado_rep_ventas = emp.id_empleado
+WHERE emp.fk_oficina IS NULL OR cl.id_cliente IS NULL;
+
 
 -- 20 ¿Cuántos clientes existen con domicilio en la ciudad de Madrid?
 
@@ -125,6 +139,14 @@ FROM oficinas;
 
 
 -- 22 Devuelve un listado con los datos de los empleados que no tienen clientes asociados y el nombre de su jefe asociado.
+
+SELECT emp.nombre, emp.apellido1, cl.nombre_cliente, j.nombre nombre_jefe
+FROM empleados emp 
+LEFT JOIN clientes cl ON cl.fk_empleado_rep_ventas = emp.id_empleado
+LEFT JOIN empleados j ON j.id_empleado = emp.fk_jefe
+WHERE cl.id_cliente IS NULL;
+
+
 -- 23 Devuelve el producto que más unidades tiene en stock.
 -- 24 Muestra el nombre de los clientes que no hayan realizado pagos junto con el nombre de sus representantes de ventas.
 -- 25 Devuelve un listado con la ciudad y el teléfono de las oficinas de España.
@@ -137,6 +159,15 @@ WHERE pais = "españa";
 
 -- 26 La facturación que ha tenido la empresa en toda la historia, indicando la base imponible, el IVA y el total facturado. La base imponible se calcula sumando el coste del producto por el número de unidades vendidas de la tabla detalle_pedido. El IVA es el 21 % de la base imponible, y el total la suma de los dos campos anteriores.
 
+SELECT (cantidad * precio_unidad) base_imponible,
+(cantidad * precio_unidad) * 0.21 iva,
+(cantidad * precio_unidad) * 1.21 total
+FROM detalles_pedido;
+
+-- con subconsulta
+select base base_imponible, base * 0.21 iva, base * 1.21 total
+from (select sum(cantidad * precio_unidad) base
+      from detalles_pedido) facturado;
 
 
 
@@ -149,6 +180,13 @@ WHERE fk_jefe = 7;
 
 
 -- 28 Lista la dirección de las oficinas que tengan clientes en Fuenlabrada.
+
+SELECT DISTINCT ofi.linea_direccion1, ofi.linea_direccion2
+FROM oficinas ofi
+INNER JOIN empleados emp ON ofi.id_oficina = emp.fk_oficina
+INNER JOIN clientes cl ON emp.id_empleado = cl.fk_empleado_rep_ventas
+WHERE cl.ciudad = 'Fuenlabrada';
+
 -- 29 Devuelve un listado de todos los pedidos que fueron rechazados en 2009.
 
 SELECT id_pedido, estado, fecha_pedido
@@ -162,12 +200,27 @@ SELECT DISTINCT forma_pago
 FROM pagos;
 
 -- 31 Devuelve un listado que muestre solamente los clientes que no han realizado ningún pago.
+
+select distinct id_cliente, nombre_cliente
+from clientes
+left join pagos p on p.fk_cliente = id_cliente
+where p.id_transaccion is null;
+
+
 -- 32 Devuelve un listado con los clientes que han realizado algún pedido pero no han realizado ningún pago.
+
+select distinct id_cliente, nombre_cliente
+from clientes
+left join pagos p on p.fk_cliente = id_cliente
+left join pedidos ped on ped.fk_cliente = id_cliente
+where p.id_transaccion is null or ped.id_pedido is not null;
+
+
 -- 33 Calcula la suma de la cantidad total de todos los productos que aparecen en cada uno de los pedidos.
 
-SELECT SUM(cantidad)
-FROM detalles_pedido;
-
+select fk_pedido id_pedido, sum(cantidad) cantidades
+from detalles_pedido
+group by fk_pedido;
 
 
 -- 34 Devuelve un listado de las diferentes gamas de producto que ha comprado cada cliente.
@@ -195,14 +248,53 @@ FROM productos;
 
 
 -- 39 Devuelve el nombre de los clientes y el nombre de sus representantes junto con la ciudad de la oficina a la que pertenece el representante.
+
+SELECT cl.id_cliente, cl.nombre_cliente, emp.nombre Nombre_representante, emp.apellido1, emp.apellido2, ofi.ciudad
+FROM clientes cl
+INNER JOIN empleados emp ON cl.fk_empleado_rep_ventas = emp.id_empleado
+INNER JOIN oficinas ofi ON emp.fk_oficina = ofi.id_oficina;
+
+
 -- 40 Devuelve el nombre de los representantes de ventas y el número de clientes al que atiende cada uno.
 -- 41 Devuelve el nombre del cliente, el nombre y primer apellido de su representante de ventas y el número de teléfono de la oficina del representante de ventas, de aquellos clientes que no hayan realizado ningún pago.
 -- 42 Devuelve el nombre de los clientes que hayan hecho pedidos en 2008 ordenados alfabéticamente de menor a mayor.
+
+SELECT cl.nombre_cliente, fecha_pedido
+FROM clientes cl
+INNER JOIN pedidos p ON p.fk_cliente = cl.id_cliente
+WHERE YEAR(fecha_pedido) = 2008;
+
+
 -- 43 Devuelve el nombre, los apellidos y el email de los empleados que están a cargo de Alberto Soria.
 -- 44 Devuelve un listado de los productos que han aparecido en un pedido alguna vez.
+
+
+SELECT DISTINCT pr.id_producto, pr.nombre, det.fk_pedido
+FROM productos pr
+INNER JOIN detalles_pedido det ON det.fk_producto = pr.id_producto;
+
+
+
 -- 45 Devuelve el nombre de los clientes que han hecho pagos y el nombre de sus representantes junto con la ciudad de la oficina a la que pertenece el representante.
+
+
+SELECT DISTINCT cl.id_cliente, cl.nombre_cliente, emp.nombre Nombre_representante, emp.apellido1, emp.apellido2, ofi.ciudad
+FROM clientes cl
+INNER JOIN empleados emp ON cl.fk_empleado_rep_ventas = emp.id_empleado
+INNER JOIN pagos p ON cl.id_cliente = p.fk_cliente
+INNER JOIN oficinas ofi ON emp.fk_oficina = ofi.id_oficina;
+WHERE p.fk_cliente IS NOT NULL;
+
+
 -- 46 Devuelve un listado de los 20 productos más vendidos y el número total de unidades que se han vendido de cada uno. El listado deberá estar ordenado por el número total de unidades vendidas.
 -- 47 Devuelve el listado de clientes donde aparezca el nombre del cliente, el nombre y primer apellido de su representante de ventas y la ciudad donde está su oficina.
+
+SELECT cl.id_cliente, cl.nombre_cliente, emp.nombre Nombre_representante, emp.apellido1, emp.apellido2, ofi.ciudad
+FROM clientes cl
+INNER JOIN empleados emp ON cl.fk_empleado_rep_ventas = emp.id_empleado
+INNER JOIN oficinas ofi ON emp.fk_oficina = ofi.id_oficina;
+
+
 -- 48 Devuelve un listado con el código de cliente de aquellos clientes que realizaron algún pago en 2008. Tenga en cuenta que deberá eliminar aquellos códigos de cliente que aparezcan repetidos. Resuelva la consulta: Utilizando la función YEAR de MySQL., Utilizando la función DATE_FORMAT de MySQL., Sin utilizar ninguna de las funciones anteriores.
 
 SELECT DISTINCT fk_cliente
@@ -211,10 +303,23 @@ WHERE fecha_pago BETWEEN '2008-01-01' AND '2008-12-31';
 
 
 -- 49 Obtén un listado con el nombre de cada cliente y el nombre y apellido de su representante de ventas.
+
+SELECT cl.id_cliente, cl.nombre_cliente, emp.nombre Nombre_representante, emp.apellido1, emp.apellido2
+FROM clientes cl
+INNER JOIN empleados emp ON cl.fk_empleado_rep_ventas = emp.id_empleado;
+
+
+
 -- 50 Calcula la fecha del primer y último pago realizado por cada uno de los clientes. El listado deberá mostrar el nombre y los apellidos de cada cliente.
 -- 51 Los clientes cuyo límite de crédito sea mayor que los pagos que haya realizado. (Sin utilizar INNER JOIN).
 -- 52 Devuelve un listado con el nombre de los empleados junto con el nombre de sus jefes.
 -- 53 ¿Cuántos pedidos hay en cada estado? Ordena el resultado de forma descendente por el número de pedidos.
+
+SELECT COUNT(id_pedido), estado
+FROM pedidos
+GROUP BY estado;
+
+
 -- 54 Devuelve las oficinas donde no trabajan ninguno de los empleados que hayan sido los representantes de ventas de algún cliente que haya realizado la compra de algún producto de la gama Frutales.
 -- 55 Devuelve un listado con el nombre de los todos los clientes españoles.
 
@@ -254,15 +359,18 @@ WHERE YEAR(fecha_pago) = 2009;
 -- 64 Devuelve el nombre, apellidos, puesto y teléfono de la oficina de aquellos empleados que no sean representante de ventas de ningún cliente.
 -- 65 Devuelve un listado que muestre el nombre de cada empleados, el nombre de su jefe y el nombre del jefe de sus jefe.
 
-
-
+SELECT emp.nombre empleado, j1.nombre jefe, j2.nombre jefe_del_jefe
+FROM empleados emp
+LEFT JOIN empleados j1 ON emp.fk_jefe = j1.id_empleado
+LEFT JOIN empleados j2 ON j1.fk_jefe = j2.id_empleado;
 
 
 -- 66 Muestre la suma total de todos los pagos que se realizaron para cada uno de los años que aparecen en la tabla pagos.
 
-SELECT YEAR(fecha_pago) año, SUM(total) pagos_anual
+SELECT YEAR(fecha_pago) Anio, SUM(total) pagos_anual
 FROM pagos
-GROUP BY YEAR(fecha_pago);
+GROUP BY YEAR(fecha_pago)
+ORDER BY anio;
 
 -- 67 Devuelve un listado que muestre solamente los clientes que no han realizado ningún pedido.
 -- 68 Devuelve el nombre del cliente con mayor límite de crédito utilizando una subconsulta
@@ -285,6 +393,13 @@ GROUP BY pais;
 
 -- 75 Lista las ventas totales de los productos que hayan facturado más de 3000 euros. Se mostrará el nombre, unidades vendidas, total facturado y total facturado con impuestos (21% IVA).
 -- 76 Calcula el número de productos diferentes que hay en cada uno de los pedidos.
+
+SELECT COUNT(DISTINCT fk_producto) productos , fk_pedido 
+FROM detalles_pedido
+GROUP BY fk_pedido;
+
+
+
 -- 77 ¿Cuántos empleados hay en la compañía?
 
 SELECT COUNT(id_empleado)
@@ -292,6 +407,13 @@ FROM empleados;
 
 
 -- 78 Devuelve el nombre de los clientes a los que no se les ha entregado a tiempo un pedido.
+
+SELECT cl.nombre_cliente, p.fecha_esperada, p.fecha_entrega
+FROM clientes cl
+INNER JOIN pedidos p ON p.fk_cliente = cl.id_cliente
+WHERE p.fecha_entrega > p.fecha_esperada;
+
+
 -- 79 Devuelve un listado que muestre solamente los empleados que no tienen una oficina asociada.
 
 
